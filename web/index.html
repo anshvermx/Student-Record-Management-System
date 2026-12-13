@@ -1,0 +1,964 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Student Records</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230E7C66'/%3E%3Cg stroke='white' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M16 9v5M16 14l-6 6M16 14l6 6'/%3E%3C/g%3E%3Cg fill='white'%3E%3Ccircle cx='16' cy='8' r='3'/%3E%3Ccircle cx='10' cy='22' r='3'/%3E%3Ccircle cx='22' cy='22' r='3'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper: #EEF2EF;
+  --surface: #FFFFFF;
+  --ink: #14231F;
+  --ink-2: #4A5B56;
+  --line: #D3DCD7;
+  --line-strong: #A9B8B1;
+  --teal: #0E7C66;
+  --teal-deep: #0A5A49;
+  --teal-bg: #DDF1EA;
+  --amber: #A8660A;
+  --amber-bg: #FBEFD5;
+  --rust: #B4432F;
+  --rust-bg: #FBE4DE;
+  --shadow: 0 1px 2px rgba(20, 35, 31, .06), 0 8px 24px -12px rgba(20, 35, 31, .18);
+  --sans: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0E1816; --surface: #15231F; --ink: #E5EFEB; --ink-2: #9DB3AB;
+    --line: #26403A; --line-strong: #3E5E55; --teal: #3FCBA6; --teal-deep: #7FE3C8; --teal-bg: #16392F;
+    --amber: #E8B550; --amber-bg: #3A2D12; --rust: #F29079; --rust-bg: #3C1F19;
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.6);
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0E1816; --surface: #15231F; --ink: #E5EFEB; --ink-2: #9DB3AB;
+  --line: #26403A; --line-strong: #3E5E55; --teal: #3FCBA6; --teal-deep: #7FE3C8; --teal-bg: #16392F;
+  --amber: #E8B550; --amber-bg: #3A2D12; --rust: #F29079; --rust-bg: #3C1F19;
+  --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.6);
+}
+
+* { box-sizing: border-box; }
+html { color-scheme: light dark; }
+body {
+  margin: 0; background: var(--paper); color: var(--ink);
+  font: 16px/1.5 var(--sans); -webkit-font-smoothing: antialiased;
+}
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; border-radius: 6px; }
+h1, h2, h3 { font-weight: 650; letter-spacing: -.01em; line-height: 1.2; margin: 0; }
+h2 { font-size: 1.5rem; }
+h3 { font-size: 1.05rem; }
+p { margin: 0; }
+.muted { color: var(--ink-2); }
+.mono { font-family: var(--mono); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- header ---------- */
+.top { background: var(--surface); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; }
+.top-in { max-width: 1240px; margin: 0 auto; padding: 0 20px; display: flex; align-items: center; gap: 28px; min-height: 64px; }
+.brand { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 1.15rem; letter-spacing: -.01em; white-space: nowrap; }
+.brand svg { width: 30px; height: 30px; flex: none; }
+.brand small { display: block; font-weight: 400; font-size: .78rem; color: var(--ink-2); letter-spacing: 0; }
+nav { display: flex; gap: 4px; overflow-x: auto; flex: 1; scrollbar-width: none; }
+nav::-webkit-scrollbar { display: none; }
+nav button {
+  background: none; border: 0; padding: 22px 14px 19px; cursor: pointer; color: var(--ink-2);
+  border-bottom: 3px solid transparent; font-weight: 550; white-space: nowrap;
+}
+nav button:hover { color: var(--ink); }
+nav button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--teal); }
+.mode { display: inline-flex; align-items: center; gap: 8px; font-size: .85rem; padding: 6px 12px; border: 1px solid var(--line-strong); border-radius: 999px; white-space: nowrap; }
+.mode i { width: 9px; height: 9px; border-radius: 50%; background: var(--teal); }
+.mode.off i { background: var(--amber); }
+
+main { max-width: 1240px; margin: 0 auto; padding: 28px 20px 80px; }
+.tab[hidden] { display: none; }
+.head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+.head p { max-width: 62ch; margin-top: 6px; }
+
+/* ---------- buttons, fields ---------- */
+.btn {
+  display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line-strong); background: var(--surface);
+  padding: 9px 16px; border-radius: 10px; cursor: pointer; font-weight: 550; transition: background .15s, border-color .15s; white-space: nowrap;
+}
+.btn:hover { border-color: var(--ink-2); }
+.btn.primary { background: var(--teal); border-color: var(--teal); color: #fff; }
+.btn.primary:hover { background: var(--teal-deep); border-color: var(--teal-deep); }
+.btn.danger { background: var(--rust); border-color: var(--rust); color: #fff; }
+.btn.small { padding: 5px 10px; font-size: .88rem; border-radius: 8px; }
+.btn[disabled] { opacity: .55; cursor: progress; }
+.field { display: flex; flex-direction: column; gap: 5px; font-size: .9rem; }
+.field > span { color: var(--ink-2); font-weight: 500; }
+input, select {
+  background: var(--surface); border: 1px solid var(--line-strong); border-radius: 9px; padding: 9px 12px; min-width: 0; width: 100%;
+}
+input:hover, select:hover { border-color: var(--ink-2); }
+.row { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; }
+.row .field { flex: 1 1 140px; }
+
+/* ---------- tree ---------- */
+.canvas-wrap { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); overflow: hidden; }
+.tools { display: flex; gap: 14px 22px; flex-wrap: wrap; align-items: center; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+.seg { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 10px; overflow: hidden; }
+.seg button { background: none; border: 0; padding: 7px 14px; cursor: pointer; font-weight: 550; color: var(--ink-2); }
+.seg button + button { border-left: 1px solid var(--line-strong); }
+.seg button[aria-pressed="true"] { background: var(--teal); color: #fff; }
+.trace { display: flex; gap: 8px; align-items: center; margin-left: auto; }
+.trace input { width: min(230px, 100%); font-family: var(--mono); font-size: .9rem; }
+.grid {
+  overflow: auto; min-height: 420px; padding: 8px;
+  background-image: radial-gradient(var(--line) 1.2px, transparent 1.4px); background-size: 22px 22px;
+}
+.grid svg { display: block; margin: 0 auto; }
+.node rect { fill: var(--teal-bg); stroke: var(--teal); stroke-width: 1.8; transition: fill .2s; }
+.node.lean rect { fill: var(--amber-bg); stroke: var(--amber); }
+.node.bad rect { fill: var(--rust-bg); stroke: var(--rust); }
+.node text { fill: var(--ink); font-family: var(--mono); font-size: 12.5px; font-weight: 600; pointer-events: none; }
+.node text.sub { font-size: 9.5px; font-weight: 400; fill: var(--ink-2); }
+.node .badge { fill: var(--surface); stroke: var(--teal); stroke-width: 1.6; }
+.node.lean .badge { stroke: var(--amber); }
+.node .badge-t { font-size: 10.5px; font-weight: 600; fill: var(--ink); }
+.node.onpath rect { stroke-width: 3.4; }
+.node.hit rect { fill: var(--teal); }
+.node.hit text { fill: #fff; }
+.node.hit text.sub { fill: #DDF1EA; }
+.node.hit .badge-t { fill: var(--ink); }
+.node { cursor: pointer; }
+.edge { stroke: var(--line-strong); stroke-width: 2; fill: none; }
+.edge.onpath { stroke: var(--teal); stroke-width: 3.4; }
+.cut text { fill: var(--ink-2); font-size: 18px; letter-spacing: 2px; }
+#traceNote .notice { margin: 12px 16px 0; }
+#traceNote .notice + .notice { margin-top: 8px; }
+#traceNote .notice:last-child { margin-bottom: 12px; }
+.legend { display: flex; gap: 8px 22px; flex-wrap: wrap; padding: 12px 16px; border-top: 1px solid var(--line); font-size: .88rem; color: var(--ink-2); }
+.legend span { display: inline-flex; align-items: center; gap: 8px; }
+.legend b { display: inline-block; width: 22px; height: 14px; border-radius: 5px; border: 2px solid var(--teal); background: var(--teal-bg); }
+.legend b.a { border-color: var(--amber); background: var(--amber-bg); }
+.legend .sp { margin-left: auto; }
+.facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 16px; }
+.fact { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
+.fact .v { font-size: 1.9rem; font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
+.fact .l { font-weight: 550; margin-top: 6px; }
+.fact .n { font-size: .85rem; color: var(--ink-2); margin-top: 2px; }
+.rot { display: flex; gap: 14px; margin-top: 8px; font-family: var(--mono); font-size: .92rem; flex-wrap: wrap; }
+.rot b { font-weight: 600; }
+.ok { color: var(--teal); }
+.notice { margin-top: 12px; padding: 12px 14px; border-radius: 10px; background: var(--teal-bg); color: var(--ink); font-size: .95rem; }
+.notice.warn { background: var(--amber-bg); }
+.notice.err { background: var(--rust-bg); }
+
+/* ---------- students ---------- */
+.bar { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 14px; }
+.bar .grow { flex: 1 1 260px; }
+.ask { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin-bottom: 14px; }
+.ask .row { margin-top: 12px; }
+.ask .row .field { flex: 0 1 170px; }
+.tablewrap { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: auto; box-shadow: var(--shadow); }
+table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+th { text-align: left; font-weight: 600; color: var(--ink-2); font-size: .85rem; padding: 12px 16px; border-bottom: 1px solid var(--line-strong); background: var(--surface); position: sticky; top: 0; white-space: nowrap; }
+td { padding: 11px 16px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+tbody tr:last-child td { border-bottom: 0; }
+tbody tr:hover td { background: color-mix(in srgb, var(--teal-bg) 45%, transparent); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+td.key { font-family: var(--mono); font-size: .88rem; white-space: nowrap; }
+.cg { display: inline-flex; align-items: center; gap: 10px; }
+.cg i { display: inline-block; width: 54px; height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+.cg i s { display: block; height: 100%; background: var(--teal); }
+.acts { display: flex; gap: 6px; justify-content: flex-end; }
+.empty { padding: 36px 20px; text-align: center; color: var(--ink-2); }
+.count { font-size: .9rem; color: var(--ink-2); margin: 0 2px 10px; }
+
+/* ---------- reports ---------- */
+.split { display: grid; grid-template-columns: 300px 1fr; gap: 20px; align-items: start; }
+.list { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.list button { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 12px 16px; cursor: pointer; border-bottom: 1px solid var(--line); }
+.list button:last-child { border-bottom: 0; }
+.list button:hover { background: var(--teal-bg); }
+.list button[aria-current="true"] { background: var(--teal-bg); box-shadow: inset 4px 0 0 var(--teal); }
+.list b { display: block; font-weight: 600; }
+.list span { font-size: .85rem; color: var(--ink-2); }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; box-shadow: var(--shadow); }
+.panel + .panel { margin-top: 16px; }
+#repForm .field { flex: 0 1 260px; }
+pre.sql {
+  margin: 14px 0 0; padding: 14px 16px; background: var(--paper); border: 1px solid var(--line); border-radius: 10px;
+  font: .85rem/1.6 var(--mono); white-space: pre-wrap; word-break: break-word;
+}
+
+/* ---------- benchmark ---------- */
+.charts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.charts .panel + .panel { margin-top: 0; }
+.chart svg { width: 100%; height: auto; display: block; }
+.chart text { font-family: var(--sans); fill: var(--ink-2); font-size: 12px; }
+.chart .val { fill: var(--ink); font-weight: 600; font-size: 11.5px; }
+.chart .axis { stroke: var(--line); }
+.skey { display: flex; gap: 18px; flex-wrap: wrap; font-size: .9rem; margin: 8px 0 12px; }
+.skey span { display: inline-flex; align-items: center; gap: 7px; }
+.skey i { width: 14px; height: 14px; border-radius: 4px; display: inline-block; }
+.vs { display: grid; gap: 10px; margin-top: 14px; }
+.vs div { display: grid; grid-template-columns: 190px 1fr 110px; gap: 12px; align-items: center; }
+.vs .t { height: 16px; border-radius: 8px; background: var(--line); overflow: hidden; }
+.vs .t s { display: block; height: 100%; min-width: 3px; }
+
+/* ---------- dialog, toast ---------- */
+dialog { border: 1px solid var(--line); border-radius: 16px; padding: 0; background: var(--surface); color: var(--ink); width: min(520px, calc(100vw - 32px)); box-shadow: 0 24px 64px -16px rgba(0,0,0,.45); }
+dialog::backdrop { background: rgba(8, 20, 16, .55); }
+dialog form { padding: 22px; display: grid; gap: 14px; }
+dialog .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+dialog .foot { display: flex; justify-content: flex-end; gap: 10px; margin-top: 4px; }
+.formerr { color: var(--rust); font-size: .92rem; min-height: 1.3em; }
+#toast {
+  position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 24px); opacity: 0; pointer-events: none;
+  background: var(--ink); color: var(--paper); padding: 12px 18px; border-radius: 12px; font-weight: 500; max-width: min(560px, calc(100vw - 32px));
+  transition: opacity .25s, transform .25s; z-index: 20;
+}
+#toast.on { opacity: 1; transform: translate(-50%, 0); }
+#toast.err { background: var(--rust); color: #fff; }
+
+@media (max-width: 900px) {
+  .facts { grid-template-columns: 1fr 1fr; }
+  .split, .charts { grid-template-columns: 1fr; }
+  .top-in { gap: 12px; flex-wrap: wrap; padding-top: 10px; }
+  nav { order: 3; flex-basis: 100%; }
+  nav button { padding: 10px 12px 8px; }
+  .trace { margin-left: 0; }
+  .vs div { grid-template-columns: 110px 1fr 90px; }
+}
+@media (prefers-reduced-motion: reduce) { #toast { transition: none; } }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0E7C66"/><g stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M16 9v5M16 14l-6 6M16 14l6 6"/></g><g fill="#fff"><circle cx="16" cy="8" r="3"/><circle cx="10" cy="22" r="3"/><circle cx="22" cy="22" r="3"/></g></svg>
+      <div>Student Records<small>Balanced-tree index over a SQL database</small></div>
+    </div>
+    <nav role="tablist" aria-label="Sections">
+      <button role="tab" data-tab="tree" aria-selected="true">Tree</button>
+      <button role="tab" data-tab="students" aria-selected="false">Students</button>
+      <button role="tab" data-tab="reports" aria-selected="false">Reports</button>
+      <button role="tab" data-tab="bench" aria-selected="false">Benchmark</button>
+      <button role="tab" data-tab="courses" aria-selected="false">Courses</button>
+    </nav>
+    <div class="mode" id="mode"><i></i><span>Connecting</span></div>
+  </div>
+</header>
+
+<main>
+  <!-- ================= TREE ================= -->
+  <section class="tab" id="tab-tree">
+    <div class="head">
+      <div>
+        <h2>The index</h2>
+        <p class="muted">Every student is a node. Add or remove one and the tree rebalances itself, so a search never takes more than a handful of steps.</p>
+      </div>
+      <button class="btn primary" data-add>Add student</button>
+    </div>
+
+    <div class="canvas-wrap">
+      <div class="tools">
+        <div class="seg" role="group" aria-label="Which index">
+          <button data-index="id" aria-pressed="true">By roll number</button>
+          <button data-index="cgpa" aria-pressed="false">By CGPA</button>
+        </div>
+        <label class="field" style="flex-direction:row;align-items:center;gap:10px">
+          <span>Levels shown</span>
+          <select id="depth" style="width:auto">
+            <option>3</option><option>4</option><option selected>5</option><option>6</option><option>7</option>
+          </select>
+        </label>
+        <form class="trace" id="traceForm">
+          <label class="sr" for="traceIn">Roll number</label>
+          <input id="traceIn" placeholder="Roll number" autocomplete="off" spellcheck="false">
+          <button class="btn" type="submit">Trace search</button>
+        </form>
+      </div>
+      <div id="traceNote"></div>
+      <div class="grid" id="grid"><svg id="svg" role="img" aria-label="AVL tree drawing"></svg></div>
+      <div class="legend">
+        <span><b></b>Balanced</span>
+        <span><b class="a"></b>Leans by one</span>
+        <span class="sp">The circle on each node is its balance factor: left height minus right height. Click a node to trace the search for it.</span>
+      </div>
+    </div>
+
+    <div class="facts" id="facts"></div>
+  </section>
+
+  <!-- ================= STUDENTS ================= -->
+  <section class="tab" id="tab-students" hidden>
+    <div class="head">
+      <div>
+        <h2>Students</h2>
+        <p class="muted">Every lookup below is answered by the tree in memory. Changes are saved to the database first, then to the tree.</p>
+      </div>
+      <button class="btn primary" data-add>Add student</button>
+    </div>
+
+    <div class="bar">
+      <label class="field grow"><span>Filter the list</span><input id="filter" placeholder="Name, roll number or branch" autocomplete="off"></label>
+    </div>
+
+    <div class="ask">
+      <div class="seg" role="group" aria-label="Ask the index">
+        <button data-ask="roll" aria-pressed="true">Find a roll number</button>
+        <button data-ask="cgpa" aria-pressed="false">CGPA range</button>
+        <button data-ask="top" aria-pressed="false">Top students</button>
+        <button data-ask="rrange" aria-pressed="false">Roll number range</button>
+      </div>
+      <form class="row" id="askForm"></form>
+    </div>
+
+    <div id="askNote"></div>
+    <p class="count" id="count"></p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Roll number</th><th>Name</th><th>Branch</th><th class="num">CGPA</th><th>Email</th><th><span class="sr">Actions</span></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+  </section>
+
+  <!-- ================= REPORTS ================= -->
+  <section class="tab" id="tab-reports" hidden>
+    <div class="head">
+      <div>
+        <h2>SQL reports</h2>
+        <p class="muted">These run as real queries on the database. The statement is shown under each result.</p>
+      </div>
+    </div>
+    <div id="reportsOff"></div>
+    <div class="split">
+      <div class="list" id="reportList"></div>
+      <div>
+        <div class="panel" id="reportPanel"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= BENCHMARK ================= -->
+  <section class="tab" id="tab-bench" hidden>
+    <div class="head">
+      <div>
+        <h2>Why balance matters</h2>
+        <p class="muted">Roll numbers usually arrive in order, which is the worst case for an ordinary search tree: it turns into a list. This test inserts 1,000 to 20,000 sorted roll numbers into both trees and a plain list, then searches each.</p>
+      </div>
+      <button class="btn primary" id="runBench">Run the test</button>
+    </div>
+    <div id="benchOut"><div class="panel empty">The test takes about five seconds.</div></div>
+  </section>
+
+  <!-- ================= COURSES ================= -->
+  <section class="tab" id="tab-courses" hidden>
+    <div class="head">
+      <div>
+        <h2>Courses and marks</h2>
+        <p class="muted">Enroll a student in a course and record marks. The student must already exist in the index.</p>
+      </div>
+    </div>
+    <div id="coursesOff"></div>
+    <div class="split" style="grid-template-columns: 1fr 360px">
+      <div class="tablewrap"><table>
+        <thead><tr><th>Course</th><th>Name</th><th class="num">Credits</th><th class="num">Enrolled</th></tr></thead>
+        <tbody id="courseRows"></tbody>
+      </table></div>
+      <div>
+        <form class="panel" id="courseForm" style="display:grid;gap:12px">
+          <h3>New course</h3>
+          <div class="two" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+            <label class="field"><span>Course code</span><input name="id" required maxlength="10" placeholder="CS401"></label>
+            <label class="field"><span>Credits</span><input name="credits" type="number" min="1" max="6" required value="4"></label>
+          </div>
+          <label class="field"><span>Course name</span><input name="name" required maxlength="100" placeholder="Machine Learning"></label>
+          <button class="btn" type="submit">Add course</button>
+        </form>
+        <form class="panel" id="enrollForm" style="display:grid;gap:12px">
+          <h3>Enroll or grade</h3>
+          <label class="field"><span>Roll number</span><input name="roll" required placeholder="25BCS10105" autocomplete="off"></label>
+          <div class="two" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+            <label class="field"><span>Course code</span><input name="course" required placeholder="ADSA201"></label>
+            <label class="field"><span>Marks (0 to 100)</span><input name="marks" type="number" min="0" max="100" step="0.01" placeholder="Leave blank if not graded"></label>
+          </div>
+          <div class="row">
+            <button class="btn" type="submit" data-do="enroll">Enroll</button>
+            <button class="btn" type="submit" data-do="marks">Save marks</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- add / edit -->
+<dialog id="studentDlg">
+  <form method="dialog" id="studentForm" novalidate>
+    <h3 id="dlgTitle">Add student</h3>
+    <label class="field"><span>Roll number</span><input name="roll" required maxlength="20" placeholder="25BCS10300" autocomplete="off" spellcheck="false"></label>
+    <label class="field"><span>Full name</span><input name="name" required maxlength="100" autocomplete="off"></label>
+    <div class="two">
+      <label class="field"><span>Branch</span><input name="branch" list="branches" required maxlength="30" placeholder="CSE" autocomplete="off"></label>
+      <label class="field"><span>CGPA (0 to 10)</span><input name="cgpa" type="number" min="0" max="10" step="0.01" required placeholder="8.50"></label>
+    </div>
+    <label class="field"><span>Email (optional)</span><input name="email" type="email" maxlength="100" autocomplete="off"></label>
+    <datalist id="branches"><option>CSE</option><option>IT</option><option>ECE</option><option>EEE</option><option>ME</option><option>CE</option></datalist>
+    <div class="formerr" id="formErr" role="alert"></div>
+    <div class="foot">
+      <button class="btn" type="button" id="dlgCancel">Cancel</button>
+      <button class="btn primary" type="submit" id="dlgSave">Save student</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="delDlg">
+  <form method="dialog" style="padding:22px;display:grid;gap:14px">
+    <h3 id="delTitle">Delete student</h3>
+    <p class="muted" id="delText"></p>
+    <div class="foot" style="display:flex;justify-content:flex-end;gap:10px">
+      <button class="btn" type="button" id="delCancel">Keep</button>
+      <button class="btn danger" type="submit" id="delOk">Delete</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* =====================================================================
+   Small helpers
+   ===================================================================== */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+async function api(path, opts) {
+  opts = opts || {};
+  const init = {};
+  if (opts.data) {
+    init.method = "POST";
+    init.headers = { "X-Requested-With": "StudentUI", "Content-Type": "application/x-www-form-urlencoded" };
+    init.body = new URLSearchParams(opts.data).toString();
+  }
+  let res;
+  try { res = await fetch("/api/" + path, init); }
+  catch (e) { throw new Error("Cannot reach the program. Is the window running it still open?"); }
+  let body = null;
+  try { body = await res.json(); } catch (e) { /* not JSON */ }
+  if (!res.ok) throw new Error((body && body.error) || "Request failed (" + res.status + ").");
+  return body;
+}
+const qs = o => new URLSearchParams(o).toString();
+
+let toastTimer;
+function toast(msg, isErr) {
+  const t = $("#toast");
+  t.textContent = msg;
+  t.className = "on" + (isErr ? " err" : "");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.className = ""; }, isErr ? 6000 : 4200);
+}
+
+/* =====================================================================
+   State
+   ===================================================================== */
+const S = { info: null, students: [], index: "id", trace: null, treeData: null, tab: "tree", askMode: "roll", view: null };
+
+/* =====================================================================
+   Tabs
+   ===================================================================== */
+function showTab(name) {
+  S.tab = name;
+  $$("nav button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === name)));
+  $$(".tab").forEach(t => { t.hidden = t.id !== "tab-" + name; });
+  history.replaceState(null, "", "#" + name);
+  if (name === "tree") loadTree(false);
+  if (name === "students") renderStudents();
+  if (name === "reports") initReports();
+  if (name === "courses") loadCourses();
+}
+$$("nav button").forEach(b => b.addEventListener("click", () => showTab(b.dataset.tab)));
+
+/* =====================================================================
+   Info strip + facts
+   ===================================================================== */
+async function loadInfo() {
+  S.info = await api("info");
+  const m = $("#mode");
+  m.className = "mode" + (S.info.offline ? " off" : "");
+  m.innerHTML = "<i></i><span>" + (S.info.offline ? "Offline demo" : esc(S.info.mode) + " database") + "</span>";
+}
+
+function renderFacts(t) {
+  const rots = t.ll + t.rr + t.lr + t.rl;
+  const within = t.height >= t.minHeight && t.height <= t.maxHeight;
+  $("#facts").innerHTML =
+    '<div class="fact"><div class="v">' + t.size + '</div><div class="l">Students in this index</div><div class="n">' +
+      (t.index === "id" ? "Keyed by roll number" : "Keyed by CGPA, then roll number") + "</div></div>" +
+    '<div class="fact"><div class="v">' + t.height + '</div><div class="l">Levels deep</div><div class="n">Best possible ' + t.minHeight +
+      ", worst an AVL tree can reach " + t.maxHeight + (t.size > 1 ? ". A plain tree fed sorted data would be " + t.size + " deep." : ".") + "</div></div>" +
+    '<div class="fact"><div class="v">' + rots + '</div><div class="l">Rotations so far</div><div class="rot">' +
+      "<span>LL <b>" + t.ll + "</b></span><span>RR <b>" + t.rr + "</b></span><span>LR <b>" + t.lr + "</b></span><span>RL <b>" + t.rl + "</b></span></div></div>" +
+    '<div class="fact"><div class="v ' + (t.valid && within ? "ok" : "") + '">' + (t.valid ? "Balanced" : "Broken") + '</div><div class="l">Self-check</div><div class="n">' +
+      (t.valid ? "Every balance factor is -1, 0 or +1, and every key sits in order." : "An AVL rule is violated.") + "</div></div>";
+}
+
+/* =====================================================================
+   Tree drawing: compact layout + animated transitions
+   ===================================================================== */
+const UNIT = 108, LEVEL = 96, PAD_X = 60, PAD_Y = 44, NODE_W = 92, NODE_H = 38;
+
+function layoutTree(root) {
+  // Each subtree reports its left/right edge at every depth ("contour");
+  // the right subtree is pushed just far enough that nothing overlaps.
+  function lay(n) {
+    if (!n) return null;
+    const L = lay(n.left), R = lay(n.right);
+    let ls = 0, rs = 0;
+    if (L && R) {
+      let need = 1;
+      const d = Math.min(L._c.length, R._c.length);
+      for (let i = 0; i < d; i++) need = Math.max(need, L._c[i][1] - R._c[i][0] + 1);
+      ls = -need / 2; rs = need / 2;
+    } else if (L) { ls = -0.5; } else if (R) { rs = 0.5; }
+    const c = [[0, 0]];
+    const lc = L ? L._c.map(p => [p[0] + ls, p[1] + ls]) : [];
+    const rc = R ? R._c.map(p => [p[0] + rs, p[1] + rs]) : [];
+    for (let i = 0; i < Math.max(lc.length, rc.length); i++) {
+      const xs = [];
+      if (lc[i]) xs.push(lc[i][0], lc[i][1]);
+      if (rc[i]) xs.push(rc[i][0], rc[i][1]);
+      c.push([Math.min.apply(null, xs), Math.max.apply(null, xs)]);
+    }
+    n._c = c; n._ls = ls; n._rs = rs;
+    return n;
+  }
+  lay(root);
+  const out = [];
+  (function place(n, x, depth, parent) {
+    if (!n) return;
+    out.push({ key: n.key, bf: n.bf, h: n.h, cut: !!n.cut, x: x, depth: depth, parent: parent });
+    place(n.left, x + n._ls, depth + 1, n.key);
+    place(n.right, x + n._rs, depth + 1, n.key);
+  })(root, 0, 0, null);
+  const minX = Math.min.apply(null, out.map(o => o.x));
+  const maxX = Math.max.apply(null, out.map(o => o.x));
+  const maxD = Math.max.apply(null, out.map(o => o.depth));
+  out.forEach(o => { o.px = PAD_X + NODE_W / 2 + (o.x - minX) * UNIT; o.py = PAD_Y + o.depth * LEVEL; });
+  return { nodes: out, width: PAD_X * 2 + NODE_W + (maxX - minX) * UNIT, height: PAD_Y * 2 + maxD * LEVEL + NODE_H + 18 };
+}
+
+const anim = { cur: new Map(), raf: 0 };
+function centerRoot(px) {
+  const g = $("#grid");
+  if (g.scrollWidth > g.clientWidth) g.scrollLeft = Math.max(0, px - g.clientWidth / 2);
+}
+
+function drawFrame(nodes, from, removed, p, size) {
+  const svg = $("#svg");
+  svg.setAttribute("width", size.width);
+  svg.setAttribute("height", size.height);
+  svg.setAttribute("viewBox", "0 0 " + size.width + " " + size.height);
+  const pos = new Map();
+  nodes.forEach(n => {
+    const f = from.get(n.key);
+    pos.set(n.key, f ? { x: f.x + (n.px - f.x) * p, y: f.y + (n.py - f.y) * p, a: 1 } : { x: n.px, y: n.py, a: p });
+  });
+  const path = S.trace ? S.trace.path : [];
+  const onPath = k => path.indexOf(k) >= 0;
+  let edges = "", body = "";
+  nodes.forEach(n => {
+    if (!n.parent) return;
+    const a = pos.get(n.parent), b = pos.get(n.key);
+    const hot = onPath(n.key) && onPath(n.parent);
+    edges += '<line class="edge' + (hot ? " onpath" : "") + '" x1="' + a.x + '" y1="' + (a.y + NODE_H / 2) + '" x2="' + b.x + '" y2="' + (b.y - NODE_H / 2) + '" opacity="' + b.a + '"/>';
+  });
+  nodes.forEach(n => {
+    const q = pos.get(n.key);
+    const lean = Math.abs(n.bf) === 1, bad = Math.abs(n.bf) > 1;
+    const hit = S.trace && S.trace.found && S.trace.found === n.key;
+    const parts = S.index === "cgpa" ? n.key.split("|") : [n.key];
+    const label = S.index === "cgpa"
+      ? '<text y="-1" text-anchor="middle">' + esc(parts[0]) + '</text><text class="sub" y="11" text-anchor="middle">' + esc(parts[1]) + "</text>"
+      : '<text y="4.5" text-anchor="middle">' + esc(n.key) + "</text>";
+    const bf = n.bf > 0 ? "+" + n.bf : n.bf < 0 ? "−" + Math.abs(n.bf) : "0";
+    body += '<g class="node' + (bad ? " bad" : lean ? " lean" : "") + (onPath(n.key) ? " onpath" : "") + (hit ? " hit" : "") +
+      '" data-key="' + esc(n.key) + '" transform="translate(' + q.x + "," + q.y + ')" opacity="' + q.a + '">' +
+      '<title>' + esc(n.key) + ": balance factor " + n.bf + ", height " + n.h + "</title>" +
+      '<rect x="' + -NODE_W / 2 + '" y="' + -NODE_H / 2 + '" width="' + NODE_W + '" height="' + NODE_H + '" rx="11"/>' + label +
+      '<g transform="translate(' + NODE_W / 2 + "," + -NODE_H / 2 + ')"><circle class="badge" r="10.5"/><text class="badge-t" y="3.8" text-anchor="middle">' + bf + "</text></g></g>";
+    if (n.cut) {
+      body += '<g class="cut" transform="translate(' + q.x + "," + (q.y + NODE_H / 2 + 20) + ')" opacity="' + q.a + '"><text text-anchor="middle">⋮</text></g>';
+    }
+  });
+  removed.forEach(r => {
+    body += '<g class="node" transform="translate(' + r.x + "," + r.y + ')" opacity="' + (1 - p) + '"><rect x="' + -NODE_W / 2 + '" y="' + -NODE_H / 2 + '" width="' + NODE_W + '" height="' + NODE_H + '" rx="11"/></g>';
+  });
+  svg.innerHTML = edges + body;
+}
+
+function drawTree(data, animate) {
+  const grid = $("#grid");
+  if (!data.tree) {
+    $("#svg").setAttribute("width", 10); $("#svg").setAttribute("height", 10); $("#svg").innerHTML = "";
+    grid.querySelector(".emptyTree") || grid.insertAdjacentHTML("beforeend", '<div class="empty emptyTree">No students yet. Add one to start the tree.</div>');
+    anim.cur = new Map();
+    return;
+  }
+  const old = grid.querySelector(".emptyTree"); if (old) old.remove();
+  const size = layoutTree(data.tree);
+  const nodes = size.nodes;
+  const from = new Map(anim.cur);
+  const removed = [];
+  from.forEach((v, k) => { if (!nodes.some(n => n.key === k)) removed.push(v); });
+  const target = new Map(nodes.map(n => [n.key, { x: n.px, y: n.py }]));
+  cancelAnimationFrame(anim.raf);
+  const finish = () => { drawFrame(nodes, target, [], 1, size); anim.cur = target; centerRoot(nodes[0].px); };
+  if (!animate || reduceMotion || from.size === 0) { finish(); return; }
+  const t0 = performance.now(), DUR = 650;
+  const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  (function step(now) {
+    const t = Math.min(1, (now - t0) / DUR);
+    drawFrame(nodes, from, removed, ease(t), size);
+    if (t < 1) anim.raf = requestAnimationFrame(step); else { anim.cur = target; }
+  })(t0);
+}
+
+async function loadTree(animate) {
+  const depth = $("#depth").value;
+  const t = await api("tree?" + qs({ index: S.index, depth: depth }));
+  S.treeData = t;
+  renderFacts(t);
+  drawTree(t, animate);
+  if (S.trace && S.index === "id") { /* keep highlight */ }
+}
+
+$$("[data-index]").forEach(b => b.addEventListener("click", () => {
+  S.index = b.dataset.index;
+  $$("[data-index]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  S.trace = null; $("#traceNote").innerHTML = "";
+  anim.cur = new Map();
+  $("#traceIn").disabled = S.index !== "id";
+  $("#traceIn").placeholder = S.index === "id" ? "Roll number" : "Roll index only";
+  loadTree(false).catch(e => toast(e.message, true));
+}));
+$("#depth").addEventListener("change", () => loadTree(false).catch(e => toast(e.message, true)));
+
+async function traceSearch(roll) {
+  roll = roll.trim().toUpperCase();
+  if (!roll) return;
+  if (S.index !== "id") return;
+  const r = await api("student?" + qs({ roll: roll }));
+  // walk the drawn tree the same way the real search does
+  const path = [];
+  let node = S.treeData && S.treeData.tree, found = null, left = false;
+  while (node) {
+    path.push(node.key);
+    if (roll === node.key) { found = node.key; break; }
+    if (node.cut) { left = true; break; }
+    node = roll < node.key ? node.left : node.right;
+  }
+  S.trace = { path: path, found: found };
+  drawTree(S.treeData, false);
+  const note = $("#traceNote");
+  if (r.found) {
+    note.innerHTML = '<div class="notice"><b class="mono">' + esc(roll) + "</b> (" + esc(r.student.name) + ") found after " + r.steps +
+      " comparison" + (r.steps === 1 ? "" : "s") + ". The tree holds " + r.size + " students and is " + r.height + " levels deep, so no search can need more than " + r.height + ".</div>";
+  } else {
+    note.innerHTML = '<div class="notice warn"><b class="mono">' + esc(roll) + "</b> is not in the index. The search stopped after " + r.steps +
+      " comparison" + (r.steps === 1 ? "" : "s") + " because it ran off the bottom of the tree.</div>";
+  }
+  if (left) note.innerHTML += '<div class="notice warn">The path continues below the levels shown. Increase "Levels shown" to see it.</div>';
+}
+
+$("#traceForm").addEventListener("submit", e => { e.preventDefault(); traceSearch($("#traceIn").value).catch(err => toast(err.message, true)); });
+$("#svg").addEventListener("click", e => {
+  const g = e.target.closest(".node[data-key]");
+  if (g && S.index === "id") { $("#traceIn").value = g.dataset.key; traceSearch(g.dataset.key).catch(err => toast(err.message, true)); }
+});
+
+/* =====================================================================
+   Students
+   ===================================================================== */
+async function loadStudents() { S.students = await api("students"); S.view = null; }
+
+function cgBar(v) { return '<span class="cg"><span>' + v.toFixed(2) + '</span><i><s style="width:' + Math.max(0, Math.min(100, v * 10)) + '%"></s></i></span>'; }
+
+function renderStudents() {
+  const list = S.view ? S.view.list : S.students;
+  const f = $("#filter").value.trim().toLowerCase();
+  const rows = f ? list.filter(s => (s.roll + " " + s.name + " " + s.branch).toLowerCase().indexOf(f) >= 0) : list;
+  $("#rows").innerHTML = rows.map(s =>
+    "<tr><td class=\"key\">" + esc(s.roll) + "</td><td>" + esc(s.name) + "</td><td>" + esc(s.branch) + "</td><td class=\"num\">" + cgBar(s.cgpa) +
+    "</td><td class=\"muted\">" + (s.email ? esc(s.email) : "-") + "</td><td><div class=\"acts\">" +
+    "<button class=\"btn small\" data-edit=\"" + esc(s.roll) + "\">Edit</button><button class=\"btn small\" data-del=\"" + esc(s.roll) + "\">Delete</button></div></td></tr>"
+  ).join("") || '<tr><td colspan="6" class="empty">' + (S.students.length ? "No student matches." : "No students yet. Use Add student to create the first one.") + "</td></tr>";
+  $("#count").textContent = rows.length + (rows.length === 1 ? " student" : " students") + (S.view ? " in this answer" : " in total");
+  $("#askNote").innerHTML = S.view
+    ? '<div class="notice">' + S.view.note + ' <button class="btn small" id="showAll" style="margin-left:8px">Show everyone</button></div>' : "";
+  const sa = $("#showAll"); if (sa) sa.addEventListener("click", () => { S.view = null; renderStudents(); });
+}
+$("#filter").addEventListener("input", renderStudents);
+
+const ASK = {
+  roll:   { fields: [["roll", "Roll number", "text", "25BCS10151"]], go: "Look up" },
+  cgpa:   { fields: [["lo", "From CGPA", "number", "8.00"], ["hi", "To CGPA", "number", "9.20"]], go: "Find range" },
+  top:    { fields: [["n", "How many", "number", "5"]], go: "Show top" },
+  rrange: { fields: [["from", "From roll number", "text", "25BCS10120"], ["to", "To roll number", "text", "25BCS10151"]], go: "Find range" }
+};
+function renderAsk() {
+  const a = ASK[S.askMode];
+  $("#askForm").innerHTML = a.fields.map(f =>
+    '<label class="field"><span>' + f[1] + '</span><input name="' + f[0] + '" type="' + f[2] + '" ' + (f[2] === "number" ? 'step="' + (f[0] === "n" ? "1" : "0.01") + '" ' : "") +
+    'placeholder="' + f[3] + '" required autocomplete="off"></label>').join("") +
+    '<button class="btn primary" type="submit">' + a.go + "</button>";
+}
+$$("[data-ask]").forEach(b => b.addEventListener("click", () => {
+  S.askMode = b.dataset.ask;
+  $$("[data-ask]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  renderAsk();
+}));
+$("#askForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const d = Object.fromEntries(new FormData(e.target).entries());
+  try {
+    if (S.askMode === "roll") {
+      const r = await api("student?" + qs({ roll: d.roll }));
+      S.view = r.found
+        ? { list: [r.student], note: "Found after <b>" + r.steps + " comparison" + (r.steps === 1 ? "" : "s") + "</b> in a tree of " + r.size + " students that is " + r.height + " levels deep." }
+        : { list: [], note: "Not in the index. The search ended after " + r.steps + " comparison" + (r.steps === 1 ? "" : "s") + "." };
+    } else if (S.askMode === "cgpa") {
+      const list = await api("range?" + qs({ type: "cgpa", lo: d.lo, hi: d.hi }));
+      S.view = { list: list, note: "Students with CGPA from " + esc(d.lo) + " to " + esc(d.hi) + ", read in order from the CGPA tree without touching anyone outside the range." };
+    } else if (S.askMode === "top") {
+      const list = await api("top?" + qs({ n: d.n }));
+      S.view = { list: list, note: "The " + list.length + " highest CGPAs, taken from the right-hand edge of the CGPA tree." };
+    } else {
+      const list = await api("range?" + qs({ type: "roll", from: d.from, to: d.to }));
+      S.view = { list: list, note: "Roll numbers from " + esc(d.from.toUpperCase()) + " to " + esc(d.to.toUpperCase()) + "." };
+    }
+    $("#filter").value = "";
+    renderStudents();
+  } catch (err) { toast(err.message, true); }
+});
+
+$("#rows").addEventListener("click", e => {
+  const ed = e.target.closest("[data-edit]"), de = e.target.closest("[data-del]");
+  if (ed) openStudent(S.students.find(s => s.roll === ed.dataset.edit));
+  if (de) openDelete(S.students.find(s => s.roll === de.dataset.del));
+});
+
+/* =====================================================================
+   Add / edit / delete
+   ===================================================================== */
+const dlg = $("#studentDlg"), form = $("#studentForm");
+let editing = null;
+function openStudent(s) {
+  editing = s || null;
+  form.reset();
+  $("#formErr").textContent = "";
+  $("#dlgTitle").textContent = s ? "Edit " + s.roll : "Add student";
+  form.roll.readOnly = !!s;
+  if (s) { form.roll.value = s.roll; form.name.value = s.name; form.branch.value = s.branch; form.cgpa.value = s.cgpa.toFixed(2); form.email.value = s.email || ""; }
+  dlg.showModal();
+  (s ? form.name : form.roll).focus();
+}
+$$("[data-add]").forEach(b => b.addEventListener("click", () => openStudent(null)));
+$("#dlgCancel").addEventListener("click", () => dlg.close());
+form.addEventListener("submit", async e => {
+  e.preventDefault();
+  const d = Object.fromEntries(new FormData(form).entries());
+  $("#formErr").textContent = "";
+  $("#dlgSave").disabled = true;
+  try {
+    const r = await api(editing ? "update" : "add", { data: d });
+    dlg.close();
+    const before = S.treeData ? S.treeData.ll + S.treeData.rr + S.treeData.lr + S.treeData.rl : 0;
+    await refreshAll(S.tab === "tree");
+    const after = S.treeData ? S.treeData.ll + S.treeData.rr + S.treeData.lr + S.treeData.rl : 0;
+    const turned = after - before;
+    toast((editing ? "Saved " : "Added ") + r.student.roll + ". " + (turned > 0 ? turned + " rotation" + (turned === 1 ? "" : "s") + " to rebalance, " : "No rotation needed, ") + "tree is " + r.height + " levels deep.");
+  } catch (err) { $("#formErr").textContent = err.message; }
+  finally { $("#dlgSave").disabled = false; }
+});
+
+const del = $("#delDlg");
+let delTarget = null;
+function openDelete(s) {
+  delTarget = s;
+  $("#delTitle").textContent = "Delete " + s.roll + "?";
+  $("#delText").textContent = s.name + " will be removed from the database and the index, along with any course enrollments.";
+  del.showModal();
+}
+$("#delCancel").addEventListener("click", () => del.close());
+$("#delOk").addEventListener("click", async e => {
+  e.preventDefault();
+  try {
+    const r = await api("delete", { data: { roll: delTarget.roll } });
+    del.close();
+    await refreshAll(S.tab === "tree");
+    toast("Deleted " + delTarget.roll + ". Tree is " + r.height + " levels deep.");
+  } catch (err) { del.close(); toast(err.message, true); }
+});
+
+async function refreshAll(animateTree) {
+  S.trace = null; $("#traceNote").innerHTML = "";
+  await Promise.all([loadInfo(), loadStudents()]);
+  renderStudents();
+  await loadTree(animateTree);
+}
+
+/* =====================================================================
+   Reports
+   ===================================================================== */
+const REPORTS = [
+  { id: "1", title: "Top students by CGPA", note: "Inline view with a row limit", params: [["n", "How many", "number", "5"]] },
+  { id: "2", title: "Average marks per course", note: "LEFT JOIN with GROUP BY", params: [] },
+  { id: "3", title: "Students in a course", note: "JOIN of enrollments and students", params: [["course", "Course code", "text", "ADSA201"]] },
+  { id: "4", title: "Branch summary", note: "GROUP BY with HAVING", params: [["min", "Smallest branch to include", "number", "3"]] },
+  { id: "5", title: "Above the average CGPA", note: "Subquery", params: [] },
+  { id: "6", title: "One student's transcript", note: "Three-table JOIN", params: [["roll", "Roll number", "text", "25BCS10105"]] },
+  { id: "7", title: "Performance of everyone", note: "Reads a database view", params: [] }
+];
+let reportsReady = false, curReport = null;
+function initReports() {
+  if (S.info && S.info.offline) {
+    $("#reportsOff").innerHTML = '<div class="notice warn">Reports need the database, and this session is the offline demo. Run the program without <span class="mono">--offline</span> to use them.</div>';
+  } else { $("#reportsOff").innerHTML = ""; }
+  if (reportsReady) return;
+  reportsReady = true;
+  $("#reportList").innerHTML = REPORTS.map(r => '<button data-r="' + r.id + '"><b>' + r.title + "</b><span>" + r.note + "</span></button>").join("");
+  $("#reportList").addEventListener("click", e => { const b = e.target.closest("[data-r]"); if (b) selectReport(b.dataset.r); });
+  selectReport("1");
+}
+function selectReport(id) {
+  curReport = REPORTS.find(r => r.id === id);
+  $$("#reportList button").forEach(b => b.setAttribute("aria-current", String(b.dataset.r === id)));
+  $("#reportPanel").innerHTML = "<h3>" + curReport.title + '</h3><form class="row" id="repForm" style="margin-top:12px">' +
+    curReport.params.map(p => '<label class="field"><span>' + p[1] + '</span><input name="' + p[0] + '" type="' + p[2] + '" value="' + p[3] + '" required autocomplete="off"></label>').join("") +
+    '<button class="btn primary" type="submit">Run report</button></form><div id="repOut" style="margin-top:16px"></div>';
+  $("#repForm").addEventListener("submit", e => { e.preventDefault(); runReport(Object.fromEntries(new FormData(e.target).entries())); });
+  if (!(S.info && S.info.offline)) runReport(Object.fromEntries(curReport.params.map(p => [p[0], p[3]])));
+}
+async function runReport(params) {
+  const out = $("#repOut");
+  try {
+    const t = await api("reports?" + qs(Object.assign({ id: curReport.id }, params)));
+    out.innerHTML = '<div class="tablewrap" style="box-shadow:none"><table><thead><tr>' + t.headers.map(h => "<th>" + esc(h.replace(/_/g, " ").toLowerCase()) + "</th>").join("") + "</tr></thead><tbody>" +
+      (t.rows.map(r => "<tr>" + r.map(c => "<td>" + esc(c) + "</td>").join("") + "</tr>").join("") || '<tr><td class="empty" colspan="' + t.headers.length + '">No rows matched.</td></tr>') +
+      "</tbody></table></div><p class=\"count\" style=\"margin-top:8px\">" + t.rows.length + " row" + (t.rows.length === 1 ? "" : "s") + '</p><pre class="sql">' + esc(t.sql) + "</pre>";
+  } catch (err) { out.innerHTML = '<div class="notice err">' + esc(err.message) + "</div>"; }
+}
+
+/* =====================================================================
+   Benchmark
+   ===================================================================== */
+const COL = { avl: "#0E7C66", bst: "#C2573F", list: "#7B8FA3" };
+function groupedBars(el, groups, series, fmt, title) {
+  const W = 560, H = 330, L = 56, R = 12, T = 18, B = 44;
+  const all = groups.flatMap(g => g.values);
+  const top = Math.pow(10, Math.ceil(Math.log10(Math.max.apply(null, all))));
+  const dec = Math.round(Math.log10(top));
+  const y = v => T + (H - T - B) * (1 - Math.log10(Math.max(v, 1)) / dec);
+  let s = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(title) + '">';
+  for (let i = 0; i <= dec; i++) {
+    const v = Math.pow(10, i);
+    s += '<line class="axis" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '"/><text x="' + (L - 8) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + fmt(v, true) + "</text>";
+  }
+  const gw = (W - L - R) / groups.length, bw = Math.min(26, (gw - 16) / series.length);
+  groups.forEach((g, gi) => {
+    const x0 = L + gi * gw + (gw - bw * series.length) / 2;
+    g.values.forEach((v, si) => {
+      const bx = x0 + si * bw, by = y(v);
+      s += '<rect x="' + bx + '" y="' + by + '" width="' + (bw - 3) + '" height="' + (y(1) - by) + '" rx="3" fill="' + series[si].color + '"><title>' + series[si].name + ", " + g.label + ": " + fmt(v) + "</title></rect>";
+    });
+    s += '<text x="' + (L + gi * gw + gw / 2) + '" y="' + (H - 20) + '" text-anchor="middle">' + g.label + "</text>";
+  });
+  s += '<text x="' + (L + (W - L - R) / 2) + '" y="' + (H - 2) + '" text-anchor="middle">Number of students</text></svg>';
+  el.innerHTML = s;
+}
+const fmtNum = n => n >= 1000 ? (n % 1000 === 0 ? n / 1000 + "k" : (n / 1000).toFixed(1) + "k") : String(n);
+const fmtNs = (ns, axis) => ns >= 1e6 ? (ns / 1e6) + " ms" : ns >= 1e3 ? (ns / 1e3).toFixed(axis ? 0 : 1).replace(/\.0$/, "") + " µs" : Math.round(ns) + " ns";
+
+$("#runBench").addEventListener("click", async () => {
+  const btn = $("#runBench");
+  btn.disabled = true; btn.textContent = "Running…";
+  try {
+    const r = await api("benchmark");
+    const groups = r.memory.map(m => ({ label: fmtNum(m.n), m: m }));
+    const last = r.memory[r.memory.length - 1];
+    let html = '<div class="charts">' +
+      '<div class="panel chart"><h3>How deep each tree gets</h3><p class="muted" style="font-size:.9rem">Both trees hold the same sorted roll numbers. Log scale.</p><div class="skey"><span><i style="background:' + COL.avl + '"></i>AVL tree</span><span><i style="background:' + COL.bst + '"></i>Plain search tree</span></div><div id="c1"></div></div>' +
+      '<div class="panel chart"><h3>Time for one search</h3><p class="muted" style="font-size:.9rem">Average over 2,000 random lookups. Log scale.</p><div class="skey"><span><i style="background:' + COL.avl + '"></i>AVL tree</span><span><i style="background:' + COL.bst + '"></i>Plain search tree</span><span><i style="background:' + COL.list + '"></i>Scan a list</span></div><div id="c2"></div></div></div>' +
+      '<div class="notice" style="margin-top:16px">At ' + last.n.toLocaleString() + " students the AVL tree is " + last.avlHeight + " levels deep and the plain tree is " + last.bstHeight.toLocaleString() +
+      ". A search in the AVL tree took about " + fmtNs(last.avlNs) + ", against " + fmtNs(last.bstNs) + " for the plain tree: roughly " + Math.round(last.bstNs / Math.max(last.avlNs, 1)).toLocaleString() + " times slower. Exact timings change from run to run and computer to computer.</div>";
+    html += '<div class="tablewrap" style="margin-top:16px"><table><thead><tr><th class="num">Students</th><th class="num">AVL levels</th><th class="num">Plain tree levels</th><th class="num">AVL search</th><th class="num">Plain tree search</th><th class="num">List scan</th></tr></thead><tbody>' +
+      r.memory.map(m => '<tr><td class="num">' + m.n.toLocaleString() + '</td><td class="num">' + m.avlHeight + '</td><td class="num">' + m.bstHeight.toLocaleString() + '</td><td class="num">' + fmtNs(m.avlNs) + '</td><td class="num">' + fmtNs(m.bstNs) + '</td><td class="num">' + fmtNs(m.listNs) + '</td></tr>').join("") + "</tbody></table></div>";
+    if (r.sql) {
+      const max = Math.max(r.sql.avlUs, r.sql.sqlUs);
+      html += '<div class="panel" style="margin-top:16px"><h3>The index against the database</h3><p class="muted" style="font-size:.9rem">One lookup by roll number, ' + r.sql.keys + " different students, averaged.</p><div class=\"vs\">" +
+        '<div><span>AVL tree in memory</span><span class="t"><s style="width:' + (r.sql.avlUs / max * 100) + "%;background:" + COL.avl + '"></s></span><b>' + r.sql.avlUs.toFixed(2) + " µs</b></div>" +
+        '<div><span>SQL query over JDBC</span><span class="t"><s style="width:' + (r.sql.sqlUs / max * 100) + "%;background:" + COL.bst + '"></s></span><b>' + r.sql.sqlUs.toFixed(2) + " µs</b></div></div>" +
+        '<p class="muted" style="margin-top:12px;font-size:.92rem">Every SQL lookup pays for a trip to the database. That is why reads here are answered from the tree and only changes go to the database.</p></div>';
+    } else {
+      html += '<div class="notice warn" style="margin-top:16px">The comparison with a SQL query needs the database. This session is the offline demo.</div>';
+    }
+    $("#benchOut").innerHTML = html;
+    groupedBars($("#c1"), groups.map(g => ({ label: g.label, values: [g.m.avlHeight, g.m.bstHeight] })), [{ name: "AVL tree", color: COL.avl }, { name: "Plain search tree", color: COL.bst }], (v, ax) => ax ? fmtNum(v) : v.toLocaleString() + " levels", "Tree depth by number of students");
+    groupedBars($("#c2"), groups.map(g => ({ label: g.label, values: [g.m.avlNs, g.m.bstNs, g.m.listNs] })), [{ name: "AVL tree", color: COL.avl }, { name: "Plain search tree", color: COL.bst }, { name: "List", color: COL.list }], fmtNs, "Search time by number of students");
+  } catch (err) { toast(err.message, true); }
+  finally { btn.disabled = false; btn.textContent = "Run the test again"; }
+});
+
+/* =====================================================================
+   Courses
+   ===================================================================== */
+async function loadCourses() {
+  const off = S.info && S.info.offline;
+  $("#coursesOff").innerHTML = off ? '<div class="notice warn">Courses need the database, and this session is the offline demo. Run the program without <span class="mono">--offline</span> to use them.</div>' : "";
+  if (off) { $("#courseRows").innerHTML = '<tr><td colspan="4" class="empty">Not available offline.</td></tr>'; return; }
+  try {
+    const t = await api("courses");
+    $("#courseRows").innerHTML = t.rows.map(r => "<tr><td class=\"key\">" + esc(r[0]) + "</td><td>" + esc(r[1]) + '</td><td class="num">' + esc(r[2]) + '</td><td class="num">' + esc(r[3]) + "</td></tr>").join("") || '<tr><td colspan="4" class="empty">No courses yet.</td></tr>';
+  } catch (err) { toast(err.message, true); }
+}
+$("#courseForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  try { await api("course", { data: Object.fromEntries(new FormData(e.target).entries()) }); e.target.reset(); toast("Course added."); loadCourses(); }
+  catch (err) { toast(err.message, true); }
+});
+$("#enrollForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const act = e.submitter && e.submitter.dataset.do;
+  const d = Object.fromEntries(new FormData(e.target).entries());
+  try {
+    if (act === "marks") {
+      if (d.marks === "") throw new Error("Enter the marks to save.");
+      await api("marks", { data: d }); toast("Marks saved for " + d.roll.toUpperCase() + ".");
+    } else { await api("enroll", { data: d }); toast("Enrolled " + d.roll.toUpperCase() + " in " + d.course.toUpperCase() + "."); }
+    loadCourses();
+  } catch (err) { toast(err.message, true); }
+});
+
+/* =====================================================================
+   Start
+   ===================================================================== */
+(async function start() {
+  renderAsk();
+  try {
+    await Promise.all([loadInfo(), loadStudents()]);
+    const tab = location.hash.replace("#", "");
+    showTab(["tree", "students", "reports", "bench", "courses"].indexOf(tab) >= 0 ? tab : "tree");
+  } catch (err) {
+    $("#mode").innerHTML = "<i></i><span>Not connected</span>";
+    $("#grid").innerHTML = '<div class="empty">' + esc(err.message) + "</div>";
+  }
+})();
+</script>
+</body>
+</html>

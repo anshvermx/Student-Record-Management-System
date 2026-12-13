@@ -1,0 +1,15 @@
+# Copy this file to  db.properties  and fill in your own values.
+# (db.properties is read from the folder you run the program from.)
+# Keep ONE db.url line active. The database type (MySQL or Oracle) is detected from it.
+
+# ---- MySQL (MySQL Shell / MySQL Server) ----
+db.url=jdbc:mysql://localhost:3306/studentdb?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+db.user=root
+db.password=your_mysql_password
+
+# ---- Oracle (use these lines instead of the MySQL ones) ----
+#   SID style      jdbc:oracle:thin:@localhost:1521:XE
+#   Service name   jdbc:oracle:thin:@//localhost:1521/XEPDB1
+# db.url=jdbc:oracle:thin:@localhost:1521:XE
+# db.user=your_username
+# db.password=your_password

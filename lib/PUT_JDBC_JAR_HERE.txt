@@ -1,0 +1,4 @@
+Copy the JDBC driver jar for your database into this folder:
+  MySQL  : mysql-connector-j-x.y.z.jar   (download "Platform Independent" from dev.mysql.com/downloads/connector/j/)
+  Oracle : ojdbc8.jar (or ojdbc6.jar for 11g)
+See README.md, step 2. You can delete this text file afterwards.

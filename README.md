@@ -14,22 +14,47 @@ A full-stack Student Record Management System that integrates Advanced Data Stru
 
 The system uses custom-built AVL trees for efficient in-memory indexing and JDBC for persistent database storage. It provides an interactive web interface and a menu-driven console application for managing student records, visualizing tree operations, generating SQL reports, and benchmarking algorithm performance.
 
-## Key Features
 
-- Student record creation, retrieval, updating and deletion.
-- Custom AVL tree implementation from scratch.
-- Interactive AVL tree visualization.
-- LL, RR, LR and RL rotations.
-- Dual indexing using roll number and CGPA.
-- Efficient O(log n) student lookup.
-- CGPA-based ranking and Top-N queries.
-- Roll number and CGPA range searches.
-- MySQL and Oracle database compatibility.
-- Course and enrollment management.
-- SQL reports using joins, views and aggregate functions.
-- Performance comparison between AVL trees, unbalanced BSTs and lists.
-- Offline demonstration mode without database configuration.
-- Automated AVL tree correctness tests.
+
+## Application Screenshots
+
+### 1. Interactive AVL Tree — Roll Number Indexing
+
+Visual representation of the self-balancing AVL tree indexed by student roll numbers, displaying node balance factors and tree structure.
+
+![Roll Number Index](screenshot/Screenshot%202026-12-14%20011426.png)
+
+### 2. CGPA-Based AVL Tree Indexing
+
+A secondary AVL tree indexed by CGPA, enabling efficient academic ranking and range-based queries.
+
+![CGPA Index](screenshot/Screenshot%202026-12-14%20011523.png)
+
+### 3. Interactive Search Path Visualization
+
+Highlights the traversal path during a student search and displays the number of comparisons required to locate a record.
+
+![Search Visualization](screenshot/Screenshot%202026-12-14%20011555.png)
+
+### 4. Top-N Student Ranking
+
+Retrieves the highest-performing students using the CGPA-based AVL tree index.
+
+![Student Ranking](screenshot/Screenshot%202026-12-14%20011721.png)
+
+### 5. Student Management Interface
+
+An interactive form for adding student records, including roll number, name, branch, CGPA and email.
+
+![Add Student](screenshot/Screenshot%202026-12-14%20011731.png)
+
+### 6. Course and Marks Management
+
+An interface for creating courses, enrolling students and recording academic marks. Database connectivity is required for this module.
+
+![Course Management](screenshot/Screenshot%202026-12-14%20011750.png)
+
+> The screenshots above were captured in offline demonstration mode.
 
   
 ## Project Screenshots

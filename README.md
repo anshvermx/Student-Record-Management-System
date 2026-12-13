@@ -31,6 +31,22 @@ The system uses custom-built AVL trees for efficient in-memory indexing and JDBC
 - Offline demonstration mode without database configuration.
 - Automated AVL tree correctness tests.
 
+  
+## Project Screenshots
+
+### Main Dashboard
+![Dashboard](screenshots/dashboard.png)
+
+### Interactive AVL Tree Visualization
+![AVL Tree](screenshots/avl-tree.png)
+
+### Student Management
+![Student Management](screenshots/students.png)
+
+### Performance Benchmarking
+![Benchmark](screenshots/benchmark.png)
+
+
 ## Technology Stack
 
 | Category | Technology |
